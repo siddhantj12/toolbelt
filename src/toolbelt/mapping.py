@@ -116,6 +116,13 @@ def omit(mapping: Mapping[K, Any], keys: Iterable[K]) -> dict[K, Any]:
     return {key: value for key, value in mapping.items() if key not in excluded}
 
 
+def _copy_nested(value: Any) -> Any:
+    """Copy ``value``, converting nested mappings to plain dicts recursively."""
+    if isinstance(value, Mapping):
+        return {key: _copy_nested(v) for key, v in value.items()}
+    return value
+
+
 def set_path(mapping: Mapping[str, Any], path: str, value: Any) -> dict[str, Any]:
     """Return a new dict with a value set along a ``"."``-separated path of keys.
 
@@ -123,13 +130,20 @@ def set_path(mapping: Mapping[str, Any], path: str, value: Any) -> dict[str, Any
     created automatically. If a segment along the way already holds a
     non-dict value, it is replaced with a new nested dict rather than
     raising — the same "last write wins" rule ``deep_merge`` applies.
-    ``mapping`` itself is not modified, nor are any of its nested dicts
-    touched by the path; everything along the path is copied first.
+    ``mapping`` itself is not modified, and no dict in the result is shared
+    with it — every nested dict is a fresh copy, including one that ``path``
+    never touches — so mutating a nested dict found in the result afterward
+    never mutates ``mapping``:
 
         >>> set_path({"a": {"b": 1}}, "a.c.d", 2)
         {'a': {'b': 1, 'c': {'d': 2}}}
         >>> set_path({}, "a.b", 1)
         {'a': {'b': 1}}
+        >>> original = {"a": {"untouched": {"z": 1}}}
+        >>> result = set_path(original, "a.b", 2)
+        >>> result["a"]["untouched"]["z"] = 999
+        >>> original
+        {'a': {'untouched': {'z': 1}}}
 
     Raises ``TypeError`` if ``mapping`` is not a ``Mapping``, and
     ``ValueError`` if ``path`` is empty.
@@ -140,11 +154,11 @@ def set_path(mapping: Mapping[str, Any], path: str, value: Any) -> dict[str, Any
         raise ValueError("path must not be empty")
 
     *parents, last = path.split(".")
-    result = dict(mapping)
+    result = {key: _copy_nested(v) for key, v in mapping.items()}
     current = result
     for key in parents:
         existing = current.get(key)
-        next_level = dict(existing) if isinstance(existing, Mapping) else {}
+        next_level = existing if isinstance(existing, dict) else {}
         current[key] = next_level
         current = next_level
     current[last] = value
