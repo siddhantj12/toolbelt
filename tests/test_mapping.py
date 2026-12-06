@@ -201,6 +201,18 @@ class TestSetPath:
         set_path(original, "a.c", 2)
         assert original == {"a": {"b": 1}}
 
+    def test_mutating_result_does_not_affect_a_sibling_dict_the_path_never_touched(self):
+        original = {"a": {"untouched": {"z": 1}}}
+        result = set_path(original, "a.b", 2)
+        result["a"]["untouched"]["z"] = 999
+        assert original == {"a": {"untouched": {"z": 1}}}
+
+    def test_mutating_result_does_not_affect_a_dict_the_path_walked_through(self):
+        original = {"a": {"b": 1}}
+        result = set_path(original, "a.c", 2)
+        result["a"]["b"] = 999
+        assert original == {"a": {"b": 1}}
+
     def test_non_mapping_argument_raises(self):
         with pytest.raises(TypeError):
             set_path(["a", "b"], "a.b", 1)
