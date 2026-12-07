@@ -213,6 +213,18 @@ class TestSetPath:
         result["a"]["b"] = 999
         assert original == {"a": {"b": 1}}
 
+    def test_mutating_result_does_not_affect_a_dict_nested_in_a_list(self):
+        original = {"a": [{"z": 1}]}
+        result = set_path(original, "b", 2)
+        result["a"][0]["z"] = 999
+        assert original == {"a": [{"z": 1}]}
+
+    def test_mutating_result_does_not_affect_a_dict_nested_in_a_tuple(self):
+        original = {"a": ({"z": 1},)}
+        result = set_path(original, "b", 2)
+        result["a"][0]["z"] = 999
+        assert original == {"a": ({"z": 1},)}
+
     def test_non_mapping_argument_raises(self):
         with pytest.raises(TypeError):
             set_path(["a", "b"], "a.b", 1)

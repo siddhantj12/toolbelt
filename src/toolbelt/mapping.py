@@ -117,9 +117,16 @@ def omit(mapping: Mapping[K, Any], keys: Iterable[K]) -> dict[K, Any]:
 
 
 def _copy_nested(value: Any) -> Any:
-    """Copy ``value``, converting nested mappings to plain dicts recursively."""
+    """Copy ``value``, converting nested mappings to plain dicts recursively.
+
+    A ``list`` or ``tuple`` is copied too, recursively, so a dict reachable
+    only through one of those (e.g. a dict inside a list inside the mapping)
+    is never left aliased to the input either.
+    """
     if isinstance(value, Mapping):
         return {key: _copy_nested(v) for key, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return type(value)(_copy_nested(item) for item in value)
     return value
 
 
@@ -132,7 +139,8 @@ def set_path(mapping: Mapping[str, Any], path: str, value: Any) -> dict[str, Any
     raising — the same "last write wins" rule ``deep_merge`` applies.
     ``mapping`` itself is not modified, and no dict in the result is shared
     with it — every nested dict is a fresh copy, including one that ``path``
-    never touches — so mutating a nested dict found in the result afterward
+    never touches and including one found only inside an untouched ``list``
+    or ``tuple`` — so mutating a nested dict found in the result afterward
     never mutates ``mapping``:
 
         >>> set_path({"a": {"b": 1}}, "a.c.d", 2)
@@ -144,6 +152,11 @@ def set_path(mapping: Mapping[str, Any], path: str, value: Any) -> dict[str, Any
         >>> result["a"]["untouched"]["z"] = 999
         >>> original
         {'a': {'untouched': {'z': 1}}}
+        >>> original = {"a": [{"z": 1}]}
+        >>> result = set_path(original, "b", 2)
+        >>> result["a"][0]["z"] = 999
+        >>> original
+        {'a': [{'z': 1}]}
 
     Raises ``TypeError`` if ``mapping`` is not a ``Mapping``, and
     ``ValueError`` if ``path`` is empty.
