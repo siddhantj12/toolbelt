@@ -63,8 +63,10 @@ def once(func: Callable[..., T]) -> Callable[..., T]:
     caches what happens. Every call after that — regardless of its own
     arguments — returns that same cached result without running ``func``
     again; arguments to later calls are accepted but ignored. This holds
-    even when the first call raises: the exception is cached too and
-    re-raised on every later call, so a failing ``func`` is never retried.
+    even when the first call raises, whatever it raises — including
+    ``SystemExit`` or ``KeyboardInterrupt``, not just ``Exception``
+    subclasses: the exception is cached too and re-raised on every later
+    call, so a failing ``func`` is never retried.
 
         >>> count = 0
         >>> @once
@@ -83,7 +85,7 @@ def once(func: Callable[..., T]) -> Callable[..., T]:
     it is called from several places, possibly with different arguments.
     """
     result: Any = _unset
-    error: Exception | None = None
+    error: BaseException | None = None
 
     def wrapper(*args: Any, **kwargs: Any) -> T:
         nonlocal result, error
@@ -92,7 +94,7 @@ def once(func: Callable[..., T]) -> Callable[..., T]:
         if result is _unset:
             try:
                 result = func(*args, **kwargs)
-            except Exception as exc:
+            except BaseException as exc:
                 error = exc
                 raise
         return result
