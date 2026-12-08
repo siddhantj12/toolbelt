@@ -62,3 +62,18 @@ class TestOnce:
         with pytest.raises(ValueError, match="no"):
             boom()
         assert calls == 1
+
+    def test_caches_a_baseexception_that_is_not_an_exception_subclass(self):
+        calls = 0
+
+        @once
+        def boom():
+            nonlocal calls
+            calls += 1
+            raise SystemExit(1)
+
+        with pytest.raises(SystemExit):
+            boom()
+        with pytest.raises(SystemExit):
+            boom()
+        assert calls == 1
