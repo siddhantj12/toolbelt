@@ -119,13 +119,17 @@ def omit(mapping: Mapping[K, Any], keys: Iterable[K]) -> dict[K, Any]:
 def _copy_nested(value: Any) -> Any:
     """Copy ``value``, converting nested mappings to plain dicts recursively.
 
-    A ``list`` or ``tuple`` is copied too, recursively, so a dict reachable
-    only through one of those (e.g. a dict inside a list inside the mapping)
-    is never left aliased to the input either.
+    A plain ``list`` or ``tuple`` is copied too, recursively, so a dict
+    reachable only through one of those (e.g. a dict inside a list inside
+    the mapping) is never left aliased to the input either. A ``tuple``
+    subclass with its own fixed-arity constructor — a ``namedtuple``, most
+    commonly — is returned as-is instead of being rebuilt: calling such a
+    constructor with a single generator argument raises ``TypeError``,
+    since it expects one positional argument per field, not one iterable.
     """
     if isinstance(value, Mapping):
         return {key: _copy_nested(v) for key, v in value.items()}
-    if isinstance(value, (list, tuple)):
+    if type(value) in (list, tuple):
         return type(value)(_copy_nested(item) for item in value)
     return value
 
@@ -157,6 +161,12 @@ def set_path(mapping: Mapping[str, Any], path: str, value: Any) -> dict[str, Any
         >>> result["a"][0]["z"] = 999
         >>> original
         {'a': [{'z': 1}]}
+
+    A ``namedtuple`` (or other ``tuple`` subclass with its own fixed-arity
+    constructor) found anywhere in ``mapping`` is carried over unchanged
+    rather than copied, since rebuilding one the way a plain ``list`` or
+    ``tuple`` is rebuilt would raise ``TypeError``. This is the one case
+    where the result can still share state with ``mapping``.
 
     Raises ``TypeError`` if ``mapping`` is not a ``Mapping``, and
     ``ValueError`` if ``path`` is empty.
