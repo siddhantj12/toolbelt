@@ -1,3 +1,5 @@
+from collections import namedtuple
+
 import pytest
 
 from toolbelt.mapping import (
@@ -224,6 +226,16 @@ class TestSetPath:
         result = set_path(original, "b", 2)
         result["a"][0]["z"] = 999
         assert original == {"a": ({"z": 1},)}
+
+    def test_namedtuple_nested_in_a_list_does_not_crash(self):
+        Point = namedtuple("Point", ["x", "y"])
+        original = {"a": [Point(1, 2)]}
+        assert set_path(original, "b", 99) == {"a": [Point(1, 2)], "b": 99}
+
+    def test_namedtuple_nested_in_an_untouched_dict_does_not_crash(self):
+        Point = namedtuple("Point", ["x", "y"])
+        original = {"a": {"p": Point(1, 2)}}
+        assert set_path(original, "b", 99) == {"a": {"p": Point(1, 2)}, "b": 99}
 
     def test_non_mapping_argument_raises(self):
         with pytest.raises(TypeError):
