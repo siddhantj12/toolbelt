@@ -17,6 +17,12 @@ box in the same pull request that lands the work.
 - [ ] `Timer` context manager — wall-clock elapsed time with a readable `repr`.
 - [ ] `retry(attempts, backoff)` — decorator with exponential backoff.
 
+### Next batch (added 2026-12-16)
+
+`toolbelt.text`
+- [ ] `kebab_case(text)` — convert camelCase, snake_case or spaced text to kebab-case, mirroring `snake_case`/`camel_case`.
+- [ ] `humanize_list(items, conjunction="and")` — join items into a natural-language string with an Oxford comma, e.g. `"a, b, and c"`.
+
 ## Infrastructure
 - [ ] Add mypy to CI once the public surface stabilises.
 - [ ] Property-based tests for `slugify` idempotence via Hypothesis.
