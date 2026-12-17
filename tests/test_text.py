@@ -4,6 +4,7 @@ from toolbelt.text import (
     camel_case,
     common_prefix,
     human_bytes,
+    kebab_case,
     mask,
     ordinal,
     pluralize,
@@ -215,6 +216,36 @@ class TestSnakeCase:
     def test_non_string_raises_type_error(self):
         with pytest.raises(TypeError):
             snake_case(123)
+
+
+class TestKebabCase:
+    def test_converts_camel_case(self):
+        assert kebab_case("helloWorld") == "hello-world"
+
+    def test_converts_pascal_case(self):
+        assert kebab_case("HelloWorld") == "hello-world"
+
+    def test_converts_snake_case(self):
+        assert kebab_case("hello_world") == "hello-world"
+
+    def test_converts_spaced_words(self):
+        assert kebab_case("Hello World") == "hello-world"
+
+    def test_keeps_leading_acronym_together(self):
+        assert kebab_case("HTTPServer") == "http-server"
+
+    def test_keeps_mid_word_acronym_together(self):
+        assert kebab_case("parseHTTPResponse") == "parse-http-response"
+
+    def test_mixed_separators_normalise_to_hyphen(self):
+        assert kebab_case("already-kebab_case Words") == "already-kebab-case-words"
+
+    def test_empty_input_returns_empty_string(self):
+        assert kebab_case("") == ""
+
+    def test_non_string_raises_type_error(self):
+        with pytest.raises(TypeError):
+            kebab_case(123)
 
 
 class TestOrdinal:
