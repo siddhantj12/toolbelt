@@ -20,7 +20,6 @@ box in the same pull request that lands the work.
 ### Next batch (added 2026-12-16)
 
 `toolbelt.text`
-- [ ] `kebab_case(text)` — convert camelCase, snake_case or spaced text to kebab-case, mirroring `snake_case`/`camel_case`.
 - [ ] `humanize_list(items, conjunction="and")` — join items into a natural-language string with an Oxford comma, e.g. `"a, b, and c"`.
 
 ## Infrastructure
@@ -28,6 +27,7 @@ box in the same pull request that lands the work.
 - [ ] Property-based tests for `slugify` idempotence via Hypothesis.
 
 ## Done
+- [x] `kebab_case` (`toolbelt.text`)
 - [x] `read_lines` (`toolbelt.files`)
 - [x] `atomic_write` (`toolbelt.files`)
 - [x] `compose` (`toolbelt.functional`)

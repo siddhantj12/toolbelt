@@ -218,6 +218,34 @@ def snake_case(text: str) -> str:
     return "_".join(word for word in words if word).lower()
 
 
+def kebab_case(text: str) -> str:
+    """Convert camelCase, PascalCase, snake_case or spaced text to kebab-case.
+
+    Mirrors ``snake_case``: a run of two or more uppercase letters is treated
+    as an acronym and kept together as one word, splitting off only the
+    capital that starts the next word — so ``"HTTPServer"`` becomes
+    ``"http-server"``, not ``"h-t-t-p-server"``. Existing ``_``, ``-`` and
+    whitespace are also treated as word boundaries, so snake_case and
+    already-separated input convert the same way.
+
+        >>> kebab_case("parseHTTPResponse")
+        'parse-http-response'
+        >>> kebab_case("already-kebab_case Words")
+        'already-kebab-case-words'
+
+    ``""`` returns ``""``. Raises ``TypeError`` if ``text`` is not a ``str``.
+    """
+    if not isinstance(text, str):
+        raise TypeError(f"text must be a str, got {type(text).__name__}")
+    if not text:
+        return ""
+
+    marked = _ACRONYM_BOUNDARY.sub(r"\1-\2", text)
+    marked = _CASE_BOUNDARY.sub(r"\1-\2", marked)
+    words = _WORD_SEPARATORS.split(marked.strip())
+    return "-".join(word for word in words if word).lower()
+
+
 def ordinal(n: int) -> str:
     """Return the English ordinal string for an integer, e.g. ``"1st"``, ``"22nd"``.
 
