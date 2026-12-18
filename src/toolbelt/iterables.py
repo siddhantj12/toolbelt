@@ -182,7 +182,8 @@ def flatten(nested: Iterable[object], depth: int = 1) -> Iterator[object]:
     iterating one yields only its keys, silently dropping the values; without
     this, a dict nested in ``nested`` would flatten into its keys and lose
     its values entirely. Anything else that isn't iterable is also yielded
-    as-is. Raises ``ValueError`` if ``depth`` is negative.
+    as-is. Raises ``ValueError`` if ``depth`` is negative — checked eagerly,
+    on the call itself, not only once the result starts being iterated.
 
         >>> list(flatten([1, [2, 3], [4, [5, 6]]]))
         [1, 2, 3, 4, [5, 6]]
@@ -195,14 +196,17 @@ def flatten(nested: Iterable[object], depth: int = 1) -> Iterator[object]:
     """
     if depth < 0:
         raise ValueError(f"depth must be at least 0, got {depth}")
+    return _flatten(nested, depth)
 
+
+def _flatten(nested: Iterable[object], depth: int) -> Iterator[object]:
     for item in nested:
         if (
             depth > 0
             and isinstance(item, Iterable)
             and not isinstance(item, (str, bytes, Mapping))
         ):
-            yield from flatten(item, depth - 1)
+            yield from _flatten(item, depth - 1)
         else:
             yield item
 

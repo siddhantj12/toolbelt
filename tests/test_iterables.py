@@ -262,6 +262,10 @@ class TestFlatten:
         with pytest.raises(ValueError):
             list(flatten([1, 2], depth=-1))
 
+    def test_negative_depth_raises_on_the_call_itself(self):
+        with pytest.raises(ValueError):
+            flatten([1, 2], depth=-1)
+
 
 class TestUniqueJustseen:
     def test_drops_only_consecutive_duplicates(self):
