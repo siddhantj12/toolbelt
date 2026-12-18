@@ -21,7 +21,6 @@ box in the same pull request that lands the work.
 
 `toolbelt.text`
 - [ ] `kebab_case(text)` — convert camelCase, snake_case or spaced text to kebab-case, mirroring `snake_case`/`camel_case`.
-- [ ] `humanize_list(items, conjunction="and")` — join items into a natural-language string with an Oxford comma, e.g. `"a, b, and c"`.
 
 ## Infrastructure
 - [ ] Add mypy to CI once the public surface stabilises.
@@ -34,7 +33,7 @@ box in the same pull request that lands the work.
 - [x] `once` (`toolbelt.functional`)
 - [x] `parse_duration` (`toolbelt.timing`)
 - [x] `human_duration` (`toolbelt.timing`)
-- [x] `slugify`, `truncate`, `word_wrap`, `common_prefix`, `strip_ansi`, `snake_case`, `camel_case`, `ordinal`, `pluralize`, `human_bytes`, `mask` (`toolbelt.text`)
+- [x] `slugify`, `truncate`, `word_wrap`, `common_prefix`, `strip_ansi`, `snake_case`, `camel_case`, `ordinal`, `pluralize`, `human_bytes`, `mask`, `humanize_list` (`toolbelt.text`)
 - [x] `batched`, `dedupe`, `chunk_by`, `windowed`, `partition`, `first`, `flatten`, `group_by`, `count_by`, `interleave`, `unique_justseen`, `nth`, `peekable` (`toolbelt.iterables`)
 - [x] `deep_merge`, `get_path`, `invert`, `pick`, `omit`, `set_path`, `flatten_dict`, `unflatten_dict` (`toolbelt.mapping`)
 - [x] Add `py.typed` marker so type checkers see the inline annotations.

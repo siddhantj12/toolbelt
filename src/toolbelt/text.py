@@ -407,3 +407,37 @@ def pluralize(count: int, singular: str, plural: str | None = None) -> str:
     else:
         word = plural if plural is not None else singular + "s"
     return f"{count} {word}"
+
+
+def humanize_list(items: Iterable[str], conjunction: str = "and") -> str:
+    """Join strings into a natural-language list with an Oxford comma, e.g. ``"a, b, and c"``.
+
+    Zero items returns ``""``; one item is returned unchanged; two items are
+    joined with ``conjunction`` and no comma (``"a and b"``); three or more
+    get a comma between every item plus an Oxford comma before the final
+    ``conjunction`` (``"a, b, and c"``) — the comma a reader expects, and one
+    that avoids ambiguity when an item itself contains "and".
+
+        >>> humanize_list(["a", "b", "c"])
+        'a, b, and c'
+        >>> humanize_list(["coffee", "tea"], conjunction="or")
+        'coffee or tea'
+        >>> humanize_list(["solo"])
+        'solo'
+        >>> humanize_list([])
+        ''
+
+    Raises ``TypeError`` if any item is not a ``str``.
+    """
+    items = list(items)
+    for item in items:
+        if not isinstance(item, str):
+            raise TypeError(f"items must all be str, got {type(item).__name__}")
+
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return f"{items[0]} {conjunction} {items[1]}"
+    return ", ".join(items[:-1]) + f", {conjunction} {items[-1]}"
