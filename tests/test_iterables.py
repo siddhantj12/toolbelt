@@ -230,6 +230,13 @@ class TestInterleave:
         with pytest.raises(TypeError):
             list(interleave(1, [2, 3]))
 
+    def test_non_iterable_argument_raises_eagerly(self):
+        # The TypeError must fire on the call itself, before any iteration —
+        # calling interleave() must not silently return a generator that only
+        # fails once something starts consuming it.
+        with pytest.raises(TypeError):
+            interleave(1, [2, 3])
+
 
 class TestFlatten:
     def test_default_depth_flattens_one_level(self):

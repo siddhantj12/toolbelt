@@ -219,9 +219,14 @@ def interleave(*iterables: Iterable[T]) -> Iterator[T]:
         [1, 10, 100, 2, 20, 3]
 
     Called with no iterables, or only empty ones, yields nothing. Raises
-    ``TypeError`` if an argument is not iterable.
+    ``TypeError`` if an argument is not iterable — checked eagerly, when
+    ``interleave()`` is called, not when the result is first consumed.
     """
     iterators = [iter(it) for it in iterables]
+    return _interleave(iterators)
+
+
+def _interleave(iterators: list[Iterator[T]]) -> Iterator[T]:
     while iterators:
         still_going = []
         for iterator in iterators:
