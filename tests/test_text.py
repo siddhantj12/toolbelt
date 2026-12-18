@@ -4,6 +4,7 @@ from toolbelt.text import (
     camel_case,
     common_prefix,
     human_bytes,
+    humanize_list,
     mask,
     ordinal,
     pluralize,
@@ -319,6 +320,28 @@ class TestPluralize:
     def test_bool_count_raises_type_error(self):
         with pytest.raises(TypeError):
             pluralize(True, "file")
+
+
+class TestHumanizeList:
+    def test_three_or_more_items_use_oxford_comma(self):
+        assert humanize_list(["a", "b", "c"]) == "a, b, and c"
+        assert humanize_list(["a", "b", "c", "d"]) == "a, b, c, and d"
+
+    def test_two_items_joined_without_comma(self):
+        assert humanize_list(["a", "b"]) == "a and b"
+
+    def test_single_item_returned_unchanged(self):
+        assert humanize_list(["solo"]) == "solo"
+
+    def test_empty_list_returns_empty_string(self):
+        assert humanize_list([]) == ""
+
+    def test_custom_conjunction(self):
+        assert humanize_list(["coffee", "tea", "juice"], conjunction="or") == "coffee, tea, or juice"
+
+    def test_non_string_item_raises_type_error(self):
+        with pytest.raises(TypeError):
+            humanize_list(["a", 2, "c"])
 
 
 class TestMask:
