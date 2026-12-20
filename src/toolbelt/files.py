@@ -31,11 +31,27 @@ def atomic_write(path: str | os.PathLike[str], text: str, *, encoding: str = "ut
     silently leave it readable only by its owner. A newly created file gets
     the temporary file's own restrictive permissions, same as before.
 
+    If ``path`` is a symlink, the symlink is followed and the file it points
+    to is replaced, same as writing to it normally would do — the symlink
+    itself is left in place rather than being overwritten with a plain file:
+
+        >>> import os
+        >>> real = Path(tempfile.mkdtemp())
+        >>> (real / "real.txt").write_text("old")
+        3
+        >>> link = real / "link.txt"
+        >>> os.symlink(real / "real.txt", link)
+        >>> atomic_write(link, "new")
+        >>> link.is_symlink()
+        True
+        >>> (real / "real.txt").read_text()
+        'new'
+
     ``text`` may be ``""``, which (over)writes ``path`` with an empty file.
     Raises ``FileNotFoundError`` if ``path``'s parent directory does not
     exist, since there is nowhere to create the temporary file.
     """
-    target = Path(path)
+    target = Path(path).resolve()
     try:
         mode = target.stat().st_mode & 0o777
     except FileNotFoundError:
