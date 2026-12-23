@@ -101,12 +101,17 @@ def truncate(value: str, limit: int, *, suffix: str = "…") -> str:
         >>> truncate("hello brave world", 12)
         'hello brave…'
 
-    A word boundary is only used when it leaves something behind — a string
-    that starts with whitespace right before the cut (e.g. ``" hello"``) falls
-    back to a plain character cut instead of discarding all visible content:
+    A word boundary is only used when it leaves non-whitespace content
+    behind — a string that starts with whitespace right before the cut
+    (e.g. ``" hello"``) falls back to a plain character cut instead of
+    discarding all visible content. This also covers a word boundary that
+    backs up onto whitespace-only content, such as a run-together leading
+    space before the cut word:
 
         >>> truncate(" hello", 3)
         ' h…'
+        >>> truncate("  hello world", 5)
+        '  he…'
     """
     if limit < len(suffix):
         raise ValueError(
@@ -119,7 +124,7 @@ def truncate(value: str, limit: int, *, suffix: str = "…") -> str:
     head = value[:cut]
     if value[cut] != " " and " " in head:
         head_at_boundary = head.rsplit(" ", 1)[0]
-        if head_at_boundary:
+        if head_at_boundary.strip():
             head = head_at_boundary
     return head.rstrip() + suffix
 
