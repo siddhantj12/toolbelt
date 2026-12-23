@@ -122,6 +122,12 @@ class TestTruncate:
     def test_word_boundary_at_very_start_falls_back_to_char_cut(self):
         assert truncate(" abcdef", 4) == " ab…"
 
+    def test_whitespace_only_word_boundary_falls_back_to_char_cut(self):
+        assert truncate("  hello world", 5) == "  he…"
+
+    def test_cut_entirely_within_leading_whitespace_yields_bare_suffix(self):
+        assert truncate("   abc", 4) == "…"
+
 
 
 class TestWordWrap:
