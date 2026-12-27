@@ -287,6 +287,15 @@ class TestCamelCase:
     def test_digit_only_word_is_left_unchanged(self):
         assert camel_case("convert_2_json") == "convert2Json"
 
+    def test_keeps_pluralized_acronym_uppercase(self):
+        assert camel_case("parse_IDs") == "parseIDs"
+
+    def test_keeps_longer_pluralized_acronym_uppercase(self):
+        assert camel_case("get_URLs_list") == "getURLsList"
+
+    def test_short_two_letter_word_ending_in_s_is_not_treated_as_acronym(self):
+        assert camel_case("parse_is_valid") == "parseIsValid"
+
     def test_empty_input_returns_empty_string(self):
         assert camel_case("") == ""
 

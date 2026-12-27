@@ -280,6 +280,14 @@ def camel_case(text: str) -> str:
         >>> camel_case("item_2fast")
         'item2Fast'
 
+    A pluralized acronym — an acronym word with a trailing lowercase ``"s"``,
+    such as ``"IDs"`` or ``"URLs"`` — is kept exactly as written too, ``s``
+    included, rather than losing its acronym status to the ordinary
+    capitalize-and-lowercase rule just because it isn't *entirely* uppercase:
+
+        >>> camel_case("parse_IDs")
+        'parseIDs'
+
     ``""`` returns ``""``. Raises ``TypeError`` if ``text`` is not a ``str``.
     """
     if not isinstance(text, str):
@@ -291,6 +299,8 @@ def camel_case(text: str) -> str:
 
     def cased(word: str) -> str:
         if word.isupper() and len(word) > 1:
+            return word
+        if len(word) > 2 and word[-1] == "s" and word[:-1].isupper():
             return word
         for i, char in enumerate(word):
             if char.isalpha():
